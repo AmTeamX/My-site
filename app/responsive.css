@@ -567,8 +567,9 @@
     border-color: var(--color-cta);
     background: color-mix(in srgb, var(--color-cta) 12%, transparent);
   }
-  .sdev-dir-sidebar .sdev-plotter {
-    max-width: 100%;
+  .sdev-dir-sidebar .sdev-plotter,
+  .sdev-resume-sidebar .sdev-plotter {
+    display: none;
   }
   .sdev-tile-grid {
     grid-template-columns: minmax(0, 1fr);

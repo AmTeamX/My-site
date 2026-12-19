@@ -16,7 +16,7 @@ const DIRECTORY_SCENES = {
 
 export default function ProjectDirectory() {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [openId, setOpenId] = useState(6);
+  const [openId, setOpenId] = useState(null);
 
   const ordered = useMemo(() => [...portfolioData].reverse(), []);
 
