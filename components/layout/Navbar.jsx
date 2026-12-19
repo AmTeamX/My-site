@@ -1,108 +1,171 @@
 "use client";
 
-import { menuItems } from "@/data/menu";
-import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
+
+const links = [
+  { href: "/", key: "H", label: "Home" },
+  { href: "/#about", key: "A", label: "About" },
+  { href: "/portfolio", key: "W", label: "Work" },
+  { href: "/resume", key: "R", label: "Resume" },
+  { href: "/contact", key: "C", label: "Contact" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [dark, setDark] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const router = useRouter();
 
-  useEffect(() => {
-    const stored = localStorage.getItem("darkMode");
-    if (stored === "true") {
-      document.documentElement.classList.add("dark");
-      setDark(true);
-    }
+  const applyThemeToggle = useCallback(() => {
+    const dark = !document.documentElement.classList.contains("dark");
+    document.cookie = `theme=${dark ? "dark" : "light"}; Path=/; Max-Age=31536000; SameSite=Lax${
+      location.protocol === "https:" ? "; Secure" : ""
+    }`;
+    document.documentElement.classList.toggle("dark", dark);
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute("content", dark ? "dark" : "light");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", dark ? "#011627" : "#eaeaea");
   }, []);
 
-  const toggleDark = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("darkMode", String(next));
+  const toggleDark = (event) => {
+    try {
+      applyThemeToggle();
+      event.preventDefault();
+    } catch {
+      // Allow native form fallback if storage is blocked.
+    }
   };
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === "t") {
+        event.preventDefault();
+        try {
+          applyThemeToggle();
+        } catch {
+          // Ignore toggle error in restricted environments.
+        }
+        return;
+      }
+
+      const match = links.find((item) => item.key.toLowerCase() === key);
+      if (match) {
+        event.preventDefault();
+        router.push(match.href);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [applyThemeToggle, router]);
+
   return (
-    <>
-      <header className="fixed top-0 w-full z-50 bg-paper border-b border-border">
-        <nav className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="flex-shrink-0">
-            <Image
-              src="/assets/img/logo/FullLogoTheme.png"
-              alt="PWTeam"
-              width={160}
-              height={38}
-              priority
-              className="dark:hidden"
-            />
-            <Image
-              src="/assets/img/logo/FullLogoThemeDark.png"
-              alt="PWTeam"
-              width={160}
-              height={38}
-              priority
-              className="hidden dark:block"
-            />
+    <header className="sdev-nav">
+      <nav className="sdev-nav-inner" aria-label="Main navigation">
+        <div className="sdev-nav-left">
+          <Link href="/" className="sdev-nav-mark" aria-label="PWTeam home">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+              <path d="M2.5 1.5L11.5 1.5L10.5 11.5L1.5 11.5L2.5 1.5Z" fill="var(--color-cta)" />
+            </svg>
+            <span>PWTEAM</span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8">
-            {menuItems.map((item) => (
+          <div className="sdev-nav-links">
+            {links.map((item) => (
               <Link
-                key={item.id}
+                key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
-                  pathname === item.href ||
-                  (item.href !== "/" && pathname.startsWith(item.href))
-                    ? "text-accent"
-                    : "text-ink-muted hover:text-accent"
-                }`}
+                className="sdev-nav-pill"
+                aria-current={pathname === item.href ? "page" : undefined}
               >
-                {item.text}
+                <span className="sdev-nav-key" aria-hidden="true">
+                  [ {item.key} ]
+                </span>
+                <span>{item.label}</span>
               </Link>
             ))}
           </div>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={toggleDark}
-              className="w-9 h-9 rounded-full border border-border dark:border-dark-border flex items-center justify-center text-ink-muted hover:text-accent hover:border-accent transition-colors"
-              aria-label="Toggle dark mode"
-            >
-              {dark ? (
-                <i className="fa-regular fa-sun text-sm" />
-              ) : (
-                <i className="fa-regular fa-moon text-sm" />
-              )}
+        <div className="sdev-nav-controls">
+          <form action="/theme" method="post" onSubmit={toggleDark}>
+            <input type="hidden" name="returnTo" value={pathname} />
+            <button type="submit" className="sdev-theme-btn">
+              <span className="sdev-nav-key" aria-hidden="true">
+                [ T ]
+              </span>
+              <span className="theme-dark sdev-theme-label">Light</span>
+              <span className="theme-light sdev-theme-label">Night</span>
+              <span className="theme-dark" aria-hidden="true">
+                ☀
+              </span>
+              <span className="theme-light" aria-hidden="true">
+                ◐
+              </span>
+              <span className="sr-only theme-dark">Switch to light theme</span>
+              <span className="sr-only theme-light">Switch to night theme</span>
             </button>
-
-            <button
-              className="md:hidden flex flex-col gap-1.5 p-2"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle menu"
-            >
-              <span className="block w-5 h-0.5 bg-ink dark:bg-white rounded" />
-              <span className="block w-5 h-0.5 bg-ink dark:bg-white rounded" />
-              <span className="block w-5 h-0.5 bg-ink dark:bg-white rounded" />
-            </button>
-          </div>
-        </nav>
-      </header>
-
-      <div className={`mobile-menu ${mobileOpen ? "open" : ""}`}>
-        {menuItems.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            onClick={() => setMobileOpen(false)}
+          </form>
+          <button
+            type="button"
+            className="sdev-menu-toggle"
+            aria-label="Navigation menu"
+            popoverTarget="mobile-navigation"
           >
-            {item.text}
-          </Link>
-        ))}
-      </div>
-    </>
+            <span className="menu-icon-open" aria-hidden="true">
+              ☰
+            </span>
+            <span className="menu-icon-close" aria-hidden="true">
+              ×
+            </span>
+          </button>
+        </div>
+
+        <div id="mobile-navigation" className="mobile-nav-panel" popover="auto">
+          {links.map((item) =>
+            item.href === "/#about" ? (
+              <a
+                key={item.href}
+                href="/about"
+                onClick={(event) =>
+                  event.currentTarget.closest("[popover]")?.hidePopover()
+                }
+              >
+                <span>[ {item.key} ]</span>
+                <span>{item.label}</span>
+              </a>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+                onClick={(event) =>
+                  event.currentTarget.closest("[popover]")?.hidePopover()
+                }
+              >
+                <span>[ {item.key} ]</span>
+                <span>{item.label}</span>
+              </Link>
+            )
+          )}
+        </div>
+      </nav>
+    </header>
   );
 }

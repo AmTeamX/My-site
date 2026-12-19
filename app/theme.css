@@ -1,0 +1,4 @@
+/* The icon and accessible label reflect the server-rendered theme. */
+.theme-dark { display: none; }
+html.dark .theme-light { display: none; }
+html.dark .theme-dark { display: inline; }

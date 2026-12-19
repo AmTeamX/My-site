@@ -1,178 +1,145 @@
 "use client";
 
-import { filterButtons, portfolioData } from "@/data/portfolioData";
-import { AnimatePresence, motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { filterButtons, portfolioData } from "@/data/portfolioData";
+import Navbar from "@/components/layout/Navbar";
+import SiteFooter from "@/components/layout/SiteFooter";
+import CrosshairRow from "@/components/art/CrosshairRow";
+import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
+import { PROJECT_COVER_SCENES } from "@/components/art/sunturScenes";
+import Reveal from "@/components/art/Reveal";
 
 export default function PortfolioContent() {
-  const [filteredItem, setFilteredItem] = useState([]);
   const [activeTab, setActiveTab] = useState("All");
-  const [modalContent, setModalContent] = useState(null);
-  const [showModal, setShowModal] = useState(false);
-  const year = new Date().getFullYear();
+  const [showOriginalIds, setShowOriginalIds] = useState({});
+  const sorted = [...portfolioData].reverse();
+  const filtered =
+    activeTab === "All"
+      ? sorted
+      : sorted.filter((project) => project.category.includes(activeTab));
 
-  useEffect(() => {
-    if (activeTab === "All") {
-      setFilteredItem(portfolioData);
-    } else {
-      setFilteredItem(
-        portfolioData.filter((elm) => elm.category.includes(activeTab)),
-      );
-    }
-  }, [activeTab]);
+  const toggleOriginal = (id) => {
+    setShowOriginalIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <>
       <Navbar />
+      <main className="sdev-shell sdev-subpage">
+        <CrosshairRow count={4} />
 
-      {/* Modal — rendered outside main so fixed positioning works */}
-      {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div
-            className="modal-content relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button className="modal-close" onClick={() => setShowModal(false)}>
-              <i className="fa-regular fa-xmark"></i>
-            </button>
-
-            <h2 className="text-xl font-bold text-ink mb-4">
-              {modalContent?.title}
-            </h2>
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <p className="text-xs text-ink-muted uppercase tracking-wider">
-                  Project
-                </p>
-                <p className="text-sm text-ink font-medium">
-                  {modalContent?.project}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-ink-muted uppercase tracking-wider">
-                  Client
-                </p>
-                <p className="text-sm text-ink font-medium">
-                  {modalContent?.client}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-ink-muted uppercase tracking-wider">
-                  Languages
-                </p>
-                <p className="text-sm text-ink font-medium">
-                  {modalContent?.languages?.join(", ")}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-ink-muted uppercase tracking-wider">
-                  Preview
-                </p>
-                {modalContent?.previewLink ? (
-                  <a
-                    href={modalContent.previewLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-accent font-medium hover:underline"
-                  >
-                    {modalContent.previewName}
-                  </a>
-                ) : (
-                  <p className="text-sm text-ink font-medium">
-                    {modalContent?.previewName}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="mb-4 space-y-2">
-              {modalContent?.desc.map((d, i) => (
-                <p
-                  key={i}
-                  className="text-sm text-ink-muted leading-relaxed"
-                >
-                  {d}
-                </p>
-              ))}
-            </div>
-
-            {modalContent?.imgSrc && (
-              <Image
-                src={modalContent.imgSrc}
-                alt={modalContent.title}
-                width={800}
-                height={450}
-                className="w-full rounded-lg object-cover"
-              />
-            )}
+        <header className="sdev-subpage-head">
+          <div className="sdev-subpage-head-copy">
+            <span className="sdev-section-label">
+              / PORTFOLIO — SOFTWARE ENGINEERING
+            </span>
+            <h1 className="sdev-section-title">Selected projects</h1>
+            <p className="sdev-body">
+              Web, mobile, and AI systems I’ve designed and engineered.
+            </p>
           </div>
-        </div>
-      )}
+        </header>
 
-      <main className="page-enter max-w-4xl mx-auto px-4 py-12 mt-16">
-        {/* Header */}
-        <h1 className="section-title">Portfolio</h1>
-
-        {/* Filter */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          {filterButtons.map((elm) => (
+        <div className="sdev-filter-bar" aria-label="Filter projects">
+          {filterButtons.map((filter) => (
             <button
-              key={elm.id}
-              onClick={() => setActiveTab(elm.text)}
-              className={`filter-btn ${activeTab === elm.text ? "active" : ""}`}
+              key={filter.id}
+              type="button"
+              aria-pressed={activeTab === filter.text}
+              onClick={() => setActiveTab(filter.text)}
+              className="sdev-pill"
             >
-              {elm.text}
+              {filter.text}
             </button>
           ))}
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <AnimatePresence mode="popLayout">
-            {filteredItem.map((elm) => (
-              <motion.div
-                layout
-                key={elm.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div
-                  className="card overflow-hidden p-0 cursor-pointer"
-                  onClick={() => {
-                    setModalContent(elm);
-                    setShowModal(true);
-                  }}
-                >
-                  <Image
-                    src={elm.imgSrc}
-                    alt={elm.title}
-                    width={400}
-                    height={200}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="p-4">
-                    <span className="text-xs text-accent font-semibold">
-                      {elm.subtitle}
-                    </span>
-                    <h3 className="text-sm font-bold text-ink mt-1">
-                      {elm.title}
-                    </h3>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+        <section className="sdev-portfolio-grid" aria-label="Project list">
+          {filtered.map((project, idx) => {
+            const figLabel = String(project.id).padStart(2, "0");
+            const showOriginal = Boolean(showOriginalIds[project.id]);
+            const scene = PROJECT_COVER_SCENES[project.id] || "midnight-horizon";
 
-        {/* Footer */}
-        <footer className="site-footer mt-16">
-          <span>© {year} All Rights Reserved by PWTeam.</span>
-        </footer>
+            return (
+              <Reveal key={project.id} delay={Math.min(idx * 50, 200)}>
+                <article id={`project-${project.id}`} className="sdev-project-row">
+                  {showOriginal ? (
+                    <figure className="sdev-specimen-img">
+                      <figcaption className="sdev-plotter-bar">
+                        <span className="sdev-plotter-title">EDITORIAL PRINT</span>
+                        <span className="sdev-plotter-fig">[ PROJECT {figLabel} ]</span>
+                        <span className="sdev-plotter-status">{project.project}</span>
+                      </figcaption>
+                      <Image
+                        src={project.imgSrc}
+                        alt={project.title}
+                        width={800}
+                        height={500}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1180px) 310px, 270px"
+                      />
+                    </figure>
+                  ) : (
+                    <SunturPixelCanvas scene={scene} fig={figLabel} compact />
+                  )}
+
+                  <div className="sdev-project-copy">
+                    <div className="sdev-tag-row">
+                      {project.category.map((cat) => (
+                        <span key={cat} className="sdev-tag">
+                          {cat}
+                        </span>
+                      ))}
+                    </div>
+                    <h2 className="sdev-title-md">{project.title}</h2>
+                    <span className="sdev-award-line">
+                      <span className="sdev-sq" aria-hidden="true" />
+                      <span>{project.subtitle}</span>
+                    </span>
+                    {project.desc.map((description, index) => (
+                      <p key={index} className="sdev-body">
+                        {description}
+                      </p>
+                    ))}
+                    <dl className="sdev-project-meta">
+                      <div>
+                        <dt>/ Stack</dt>
+                        <dd>{project.languages.join(", ")}</dd>
+                      </div>
+                      {project.client !== "N/A" && (
+                        <div>
+                          <dt>/ Client / Event</dt>
+                          <dd>{project.client}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <div className="sdev-project-actions">
+                      <button
+                        type="button"
+                        className="sdev-pill"
+                        onClick={() => toggleOriginal(project.id)}
+                      >
+                        {showOriginal ? "Pixel art" : "Illustration"}
+                      </button>
+                      {project.previewLink && (
+                        <a
+                          className="sdev-pill"
+                          href={project.previewLink}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Visit project <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </section>
+
+        <SiteFooter />
       </main>
     </>
   );

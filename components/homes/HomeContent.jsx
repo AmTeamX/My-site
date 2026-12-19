@@ -1,159 +1,282 @@
-"use client";
-
-import { bioData } from "@/data/bioData";
-import { clientLogos } from "@/data/clientLogos";
-import { contactData } from "@/data/contactData";
-import { items } from "@/data/jobFeatures";
-import { profileInfo } from "@/data/profileInfo";
-import { socialMediaData } from "@/data/socials";
-import Navbar from "@/components/layout/Navbar";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { bioData } from "@/data/bioData";
+import { items } from "@/data/jobFeatures";
+import { profileInfo } from "@/data/profileInfo";
+import { portfolioData } from "@/data/portfolioData";
+import { experiences } from "@/data/experience";
+import { socialMediaData } from "@/data/socials";
+import Navbar from "@/components/layout/Navbar";
+import SiteFooter from "@/components/layout/SiteFooter";
+import CrosshairRow from "@/components/art/CrosshairRow";
+import PixelWord from "@/components/art/PixelWord";
+import PixelEmblem from "@/components/art/PixelEmblem";
+import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
+import TechMarquee from "@/components/art/TechMarquee";
+import Reveal from "@/components/art/Reveal";
+import ProjectDirectory from "./ProjectDirectory";
 
-// Repeat the base set so one half of the track is wider than the largest viewport.
-// The marquee animates -50%, so each half must be >= viewport width for a seamless loop.
-const logoHalf = Array.from({ length: 8 }, () => clientLogos).flat();
-const logos = [...logoHalf, ...logoHalf];
+const featuredConfig = [
+  { id: 6, fig: "01", scene: "midnight-horizon", label: "/ FEATURED PROJECT 01" },
+  { id: 5, fig: "02", scene: "quiet-sky-birds", label: "/ FEATURED PROJECT 02" },
+];
+
+const capabilityFocus = {
+  1: "FLUTTER · DART · APP STORE",
+  2: "NEXT.JS · REACT · EXPRESS.JS",
+  3: "TENSORFLOW · PYTORCH · COMPUTER VISION",
+  4: "NEXT.JS · GOLANG · RAPID POCS",
+};
+
+const capabilityCta = {
+  1: { label: "Explore mobile work", href: "/portfolio" },
+  2: { label: "Explore web work", href: "/portfolio" },
+  3: { label: "Explore AI projects", href: "/portfolio" },
+  4: { label: "Start a conversation", href: "/contact" },
+};
+
+function splitCompany(raw) {
+  const [name, detail = ""] = raw.split(" — ");
+  const points = detail
+    .split(/(?<=\.)\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return { name, points };
+}
 
 export default function HomeContent() {
-  const year = new Date().getFullYear();
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.1 },
-    );
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const featured = featuredConfig
+    .map((cfg) => ({
+      ...cfg,
+      project: portfolioData.find((p) => p.id === cfg.id),
+    }))
+    .filter((entry) => Boolean(entry.project));
 
   return (
     <>
       <Navbar />
-      <main className="page-enter max-w-4xl mx-auto px-4 py-12 mt-16">
+      <main className="sdev-shell">
         {/* Hero */}
-        <section className="text-center mb-16">
-          <Image
-            src={profileInfo.imageSrcOne}
-            alt={profileInfo.name}
-            width={140}
-            height={140}
-            className="rounded-full mx-auto mb-6 ring-4 ring-accent/20 dark:ring-accent/30"
-          />
-          <h1 className="text-4xl md:text-5xl font-bold text-ink mb-2">
-            {profileInfo.name}
-          </h1>
-          <p className="text-lg text-ink-muted mb-4">
-            {profileInfo.title}
-          </p>
-          <div className="flex justify-center gap-4 mb-6">
-            {socialMediaData.map((social) => (
-              <a
-                key={social.id}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full border border-border dark:border-dark-border flex items-center justify-center text-ink-muted hover:text-accent hover:border-accent dark:hover:border-accent transition-colors"
-                aria-label={social.className}
-              >
-                <i className={social.className} />
-              </a>
-            ))}
+        <section className="sdev-hero">
+          <CrosshairRow count={4} />
+          <div className="sdev-hero-grid">
+            <div className="sdev-hero-copy">
+              <p className="sdev-section-label">
+                <span className="sdev-status-sq" aria-hidden="true" />
+                <span>/ SOFTWARE ENGINEER — BANGKOK, THAILAND</span>
+              </p>
+
+              <h1 className="sdev-hero-title">
+                <span className="sdev-hero-line">Build Systems.</span>
+                <span className="sdev-hero-solve-line">
+                  <span>Solve</span>
+                  <PixelWord text="Problems" />
+                </span>
+              </h1>
+
+              <p className="sdev-hero-lead">
+                I’m {profileInfo.name} (Team) — building full-stack web platforms,
+                mobile apps, and production AI systems.
+              </p>
+
+              <div className="sdev-hero-actions">
+                <Link href="#work" className="sdev-pill sdev-pill--filled">
+                  Explore work <span aria-hidden="true">↓</span>
+                </Link>
+                <Link href="/resume" className="sdev-pill">
+                  View resume <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="sdev-hero-emblem">
+              <PixelEmblem badge="DEV" />
+            </div>
           </div>
-          <Link
-            href="/resume/Pannawit_K_CV.html"
-            target="_blank"
-            className="btn btn-primary"
-          >
-            See Resume
-          </Link>
+          <CrosshairRow count={4} />
         </section>
 
-        {/* About */}
-        <section className="reveal mb-16 max-w-2xl mx-auto">
-          <h2 className="section-title">About</h2>
-          <p className="text-ink-muted leading-relaxed mb-4">
-            {bioData.descOne}
-          </p>
-          <p className="text-ink-muted leading-relaxed">
-            {bioData.descTwo}
-          </p>
+        {/* Dual Featured Spotlights */}
+        <section className="sdev-spotlights" aria-label="Featured projects">
+          {featured.map(({ project, fig, scene, label }, idx) => (
+            <Reveal key={project.id} delay={idx * 90} className="sdev-spotlight">
+              <span className="sdev-section-label">{label}</span>
+              <div className="sdev-spotlight-body">
+                <SunturPixelCanvas scene={scene} fig={fig} />
+                <div className="sdev-spotlight-copy">
+                  <h2 className="sdev-title-md">
+                    <Link
+                      href={`/portfolio#project-${project.id}`}
+                      className="sdev-spotlight-link"
+                    >
+                      {project.title} <span aria-hidden="true">↗</span>
+                    </Link>
+                  </h2>
+                  <p className="sdev-body">{project.desc[0]}</p>
+                  <span className="sdev-award-line">
+                    <span className="sdev-sq" aria-hidden="true" />
+                    <span>{project.subtitle}</span>
+                  </span>
+                  <div className="sdev-tag-row">
+                    {Array.from(new Set([...project.category, ...project.languages])).map((tag) => (
+                      <span key={tag} className="sdev-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="sdev-spotlight-actions">
+                    <Link
+                      href={`/portfolio#project-${project.id}`}
+                      className="sdev-pill"
+                    >
+                      Inspect project <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
         </section>
 
-        {/* What I Do */}
-        <section className="reveal mb-16">
-          <h2 className="section-title">What I Do</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {items.slice(0, 4).map((item) => (
-              <div key={item.id} className="card">
+        {/* Highlights Marquee */}
+        <TechMarquee />
+
+        {/* Interactive Project Directory */}
+        <ProjectDirectory />
+
+        {/* Capabilities (2x2) */}
+        <section className="sdev-section" aria-labelledby="capabilities-heading">
+          <Reveal>
+            <div className="sdev-section-head">
+              <h2 id="capabilities-heading" className="sdev-section-title">
+                Capabilities
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="sdev-cap-grid">
+            {items.map((item, idx) => {
+              const cta = capabilityCta[item.id] || {
+                label: "Learn more",
+                href: "/portfolio",
+              };
+              return (
+                <Reveal key={item.id} delay={idx * 70} className="sdev-cap-card">
+                  <span className="sdev-section-label">
+                    / {item.title.toUpperCase()}
+                  </span>
+                  <p className="sdev-title-md">{item.description}</p>
+                  <span className="sdev-cap-focus">
+                    <span className="sdev-sq" aria-hidden="true" />
+                    <span>FOCUS: {capabilityFocus[item.id]}</span>
+                  </span>
+                  <Link href={cta.href} className="sdev-pill sdev-pill--full">
+                    {cta.label} <span aria-hidden="true">↗</span>
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* About & Experience — Balanced 2-band editorial layout */}
+        <section id="about" className="sdev-section" aria-labelledby="about-heading">
+          <Reveal>
+            <div className="sdev-section-head">
+              <h2 id="about-heading" className="sdev-section-title">
+                About
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="sdev-about-intro-band">
+            <div className="sdev-about-portrait-col">
+              <figure className="sdev-specimen-img sdev-about-portrait">
+                <figcaption className="sdev-plotter-bar">
+                  <span className="sdev-plotter-title">PORTRAIT</span>
+                  <span className="sdev-plotter-fig">[ BKK ]</span>
+                  <span className="sdev-plotter-status">TEAM</span>
+                </figcaption>
                 <Image
-                  src={item.icon}
-                  alt={item.title}
-                  width={40}
-                  height={40}
+                  src={profileInfo.imageSrcOne}
+                  alt={profileInfo.name}
+                  width={480}
+                  height={480}
+                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 48vw, 260px"
                 />
-                <h3 className="font-semibold text-ink mt-3">{item.title}</h3>
-                <p className="text-sm text-ink-muted">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+              </figure>
+            </div>
 
-        {/* Contact Info */}
-        <section className="reveal mb-16">
-          <h2 className="section-title">Contact Info</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {contactData.map((item) => (
-              <div key={item.id} className="flex items-center gap-3 p-4">
-                <i
-                  className={item.iconClass}
-                  style={{ color: item.color, fontSize: item.fontSize }}
-                />
-                <div>
-                  <p className="text-sm text-ink-muted uppercase tracking-wider">
-                    {item.text.label}
-                  </p>
-                  <p className="text-ink font-medium">{item.text.value}</p>
-                </div>
+            <div className="sdev-about-bio-col">
+              <span className="sdev-section-label">/ PROFILE</span>
+              <h3 className="sdev-about-name">
+                {profileInfo.name} <span className="sdev-about-nick">(Team)</span>
+              </h3>
+              <p className="sdev-mono" style={{ color: "var(--color-cta)" }}>
+                Software Engineer · Bangkok, Thailand
+              </p>
+              <p className="sdev-body">{bioData.descOne}</p>
+              <p className="sdev-body">{bioData.descTwo}</p>
+              <div className="sdev-tag-row">
+                {socialMediaData.slice(0, 2).map((social, i) => (
+                  <a
+                    key={social.id}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="sdev-tag sdev-tag--cta"
+                  >
+                    {i === 0 ? "GitHub ↗" : "LinkedIn ↗"}
+                  </a>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
 
-        {/* Clients — infinite marquee (full-bleed) */}
-        <section className="reveal mb-16">
-          <h2 className="section-title">Clients</h2>
-          <div className="overflow-hidden mt-8 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-            <div className="flex items-center gap-6 md:gap-8 lg:gap-10 animate-scroll w-max">
-              {logos.map((logo, i) => (
-                <div
-                  key={i}
-                  className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden border-2 border-border dark:border-dark-border opacity-60 hover:opacity-100 hover:border-accent dark:hover:border-accent transition-all bg-white dark:bg-dark-surface flex items-center justify-center"
-                >
-                  <Image
-                    src={logo.imgSrc}
-                    alt="Client"
-                    width={80}
-                    height={80}
-                    className="w-full h-full object-contain p-1"
-                  />
-                </div>
-              ))}
+            <div className="sdev-about-art">
+              <SunturPixelCanvas scene="window-2am" fig="04" />
+            </div>
+          </div>
+
+          <div className="sdev-about-exp-band">
+            <div className="sdev-filter-head">
+              <span className="sdev-section-label">/ EXPERIENCE &amp; ROLES</span>
+              <Link href="/resume" className="sdev-clear-btn">
+                Full resume ↗
+              </Link>
+            </div>
+
+            <div className="sdev-exp-list">
+              {experiences.map((exp, idx) => {
+                const { name, points } = splitCompany(exp.company);
+                return (
+                  <Reveal key={exp.id} delay={idx * 60} className="sdev-exp-block">
+                    <div className="sdev-exp-meta">
+                      <span className="sdev-exp-date">{exp.session}</span>
+                      <h3 className="sdev-title-md">{exp.role}</h3>
+                      <span className="sdev-exp-company">{name}</span>
+                    </div>
+                    <ul className="sdev-exp-points">
+                      {points.map((pt, i) => (
+                        <li key={i}>
+                          <span className="sdev-sq" aria-hidden="true" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            <div style={{ marginTop: "24px" }}>
+              <Link href="/resume" className="sdev-pill">
+                Full resume &amp; education <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="site-footer">
-          <span>&copy; {year} All Rights Reserved by PWTeam.</span>
-        </footer>
+        <SiteFooter />
       </main>
     </>
   );
