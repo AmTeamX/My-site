@@ -10,6 +10,7 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import CrosshairRow from "@/components/art/CrosshairRow";
 import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
 import CopyEmailButton from "@/components/ui/CopyEmailButton";
+import { ArrowUpRight } from "@/components/ui/ArrowIcon";
 
 export default function ContactContent() {
   const form = useRef();
@@ -145,7 +146,7 @@ export default function ContactContent() {
             </div>
 
             <button type="submit" className="sdev-pill sdev-pill--filled">
-              Send message <span aria-hidden="true">↗</span>
+              Send message <ArrowUpRight />
             </button>
           </form>
         </section>

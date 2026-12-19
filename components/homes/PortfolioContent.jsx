@@ -9,6 +9,7 @@ import CrosshairRow from "@/components/art/CrosshairRow";
 import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
 import { PROJECT_COVER_SCENES } from "@/components/art/sunturScenes";
 import Reveal from "@/components/art/Reveal";
+import { ArrowUpRight } from "@/components/ui/ArrowIcon";
 
 export default function PortfolioContent() {
   const [activeTab, setActiveTab] = useState("All");
@@ -128,7 +129,7 @@ export default function PortfolioContent() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Visit project <span aria-hidden="true">↗</span>
+                          Visit project <ArrowUpRight />
                         </a>
                       )}
                     </div>

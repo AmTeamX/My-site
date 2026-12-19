@@ -3,11 +3,11 @@ import { socialMediaData } from "@/data/socials";
 import CrosshairRow from "@/components/art/CrosshairRow";
 import PixelEmblem from "@/components/art/PixelEmblem";
 import CopyEmailButton from "@/components/ui/CopyEmailButton";
+import { ArrowUpRight, DocumentIcon } from "@/components/ui/ArrowIcon";
 
 const socialLabels = ["GitHub", "LinkedIn", "Instagram", "Facebook"];
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/#about", label: "About" },
   { href: "/portfolio", label: "Work" },
   { href: "/resume", label: "Resume" },
   { href: "/contact", label: "Contact" },
@@ -30,9 +30,11 @@ export default function SiteFooter() {
               href="/resume/Pannawit_K_CV.html"
               target="_blank"
               rel="noreferrer"
-              className="sdev-pill"
+              className="sdev-pill sdev-cv-btn"
             >
-              Open CV <span aria-hidden="true">↗</span>
+              <DocumentIcon className="sdev-cv-doc" />
+              <span>Open CV</span>
+              <ArrowUpRight className="sdev-cv-arrow" />
             </Link>
             <CopyEmailButton email="amteamxmail@gmail.com" label="Copy email" />
           </div>
@@ -54,7 +56,7 @@ export default function SiteFooter() {
                   rel="noreferrer"
                   className="sdev-tag sdev-tag--cta"
                 >
-                  {socialLabels[index] || "Social"} ↗
+                  {socialLabels[index] || "Social"} <ArrowUpRight />
                 </a>
               ))}
             </div>

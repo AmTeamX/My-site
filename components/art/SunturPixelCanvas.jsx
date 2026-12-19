@@ -28,6 +28,7 @@ export default function SunturPixelCanvas({
     const py = new Float32Array(COUNT);
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
+    const delay = new Float32Array(COUNT);
     const colors = new Uint8ClampedArray(COUNT * 4);
     for (let y = 0; y < GRID_H; y++) {
       for (let x = 0; x < GRID_W; x++) {
@@ -36,7 +37,19 @@ export default function SunturPixelCanvas({
         py[i] = y;
       }
     }
-    physicsRef.current = { px, py, vx, vy, colors, initialized: false, settled: true };
+    physicsRef.current = {
+      px,
+      py,
+      vx,
+      vy,
+      delay,
+      colors,
+      initialized: false,
+      settled: true,
+      mode: "entrance",
+      entranceTriggered: false,
+      entranceElapsed: 0,
+    };
   }
 
   const [badge, setBadge] = useState("LIVE");
@@ -75,13 +88,15 @@ export default function SunturPixelCanvas({
       const dx = gx - cx;
       const dy = gy - cy;
       const dist = Math.hypot(dx, dy) + 0.5;
-      const swirl = (hash(i + scene.length * 17) - 0.5) * 3.8;
-      const radial = 1.6 + hash(i * 1.7) * 2.4;
+      const swirl = (hash(i + scene.length * 17) - 0.5) * 2.4;
+      const radial = 1.0 + hash(i * 1.7) * 1.6;
       phys.vx[i] += (dx / dist) * radial - (dy / dist) * swirl;
       phys.vy[i] += (dy / dist) * radial + (dx / dist) * swirl;
     }
+    phys.mode = "morph";
+    phys.entranceTriggered = true;
     phys.settled = false;
-    flashStatus("SWARM", 1250);
+    flashStatus("SWARM", 0);
   }, [scene]);
 
   useEffect(() => {
@@ -98,25 +113,31 @@ export default function SunturPixelCanvas({
     }
 
     const phys = physicsRef.current;
-    // Initial gentle swarm entrance for scenes marked as swarm
+    // Scatter every scene on initial mount so visitors can watch it assemble once visible
     if (!phys.initialized && !motionQuery.matches) {
       phys.initialized = true;
-      const meta = SCENE_META[sceneRef.current];
-      if (meta?.motionMode === "swarm") {
-        for (let i = 0; i < COUNT; i++) {
-          const ang = hash(i * 3.1) * Math.PI * 2;
-          const dist = 3 + hash(i * 7.7) * 14;
-          phys.px[i] = (i % GRID_W) + Math.cos(ang) * dist;
-          phys.py[i] = Math.floor(i / GRID_W) + Math.sin(ang) * dist;
-        }
-        phys.settled = false;
-        flashStatus("SWARM", 1300);
+      phys.mode = "entrance";
+      phys.settled = false;
+      phys.entranceTriggered = false;
+      phys.entranceElapsed = 0;
+      for (let i = 0; i < COUNT; i++) {
+        const gx = i % GRID_W;
+        const gy = (i - gx) / GRID_W;
+        const ang = hash(i * 3.1) * Math.PI * 2;
+        const dist = 6 + hash(i * 7.7) * 18;
+        phys.px[i] = gx + Math.cos(ang) * dist;
+        phys.py[i] = gy + Math.sin(ang) * dist;
+        phys.vx[i] = Math.cos(ang + 1.5) * 0.035;
+        phys.vy[i] = Math.sin(ang + 1.5) * 0.035;
+        phys.delay[i] = 0.55 + (gx / GRID_W) * 0.65 + hash(i * 5.3) * 0.35;
       }
+      statusRef.current = "SWARM";
+      setBadge("SWARM");
     }
 
     let width = 320;
     let height = 220;
-    let visible = true;
+    let visible = false;
     let frameId = 0;
     let simTime = 0;
     let lastTs = performance.now();
@@ -156,6 +177,14 @@ export default function SunturPixelCanvas({
       const isReduced = motionQuery.matches;
       let anyMoving = false;
 
+      if (!isReduced && !phys.settled && phys.mode === "entrance" && phys.entranceTriggered) {
+        phys.entranceElapsed += dt;
+      }
+
+      const isEntrance = phys.mode === "entrance";
+      const springK = isEntrance ? 0.0055 : 0.0085;
+      const damp = Math.pow(isEntrance ? 0.885 : 0.875, dtFactor);
+
       for (let i = 0; i < COUNT; i++) {
         const homeX = i % GRID_W;
         const homeY = (i - homeX) / GRID_W;
@@ -163,19 +192,25 @@ export default function SunturPixelCanvas({
         if (isReduced || phys.settled) {
           phys.px[i] = homeX;
           phys.py[i] = homeY;
+        } else if (isEntrance && !phys.entranceTriggered) {
+          anyMoving = true;
+        } else if (isEntrance && phys.entranceElapsed < phys.delay[i]) {
+          phys.px[i] += phys.vx[i] * dtFactor;
+          phys.py[i] += phys.vy[i] * dtFactor;
+          anyMoving = true;
         } else {
-          phys.vx[i] += (homeX - phys.px[i]) * 0.095 * dtFactor;
-          phys.vy[i] += (homeY - phys.py[i]) * 0.095 * dtFactor;
-          phys.vx[i] *= Math.pow(0.8, dtFactor);
-          phys.vy[i] *= Math.pow(0.8, dtFactor);
+          phys.vx[i] += (homeX - phys.px[i]) * springK * dtFactor;
+          phys.vy[i] += (homeY - phys.py[i]) * springK * dtFactor;
+          phys.vx[i] *= damp;
+          phys.vy[i] *= damp;
           phys.px[i] += phys.vx[i] * dtFactor;
           phys.py[i] += phys.vy[i] * dtFactor;
 
           if (
-            Math.abs(homeX - phys.px[i]) < 0.01 &&
-            Math.abs(homeY - phys.py[i]) < 0.01 &&
-            Math.abs(phys.vx[i]) < 0.01 &&
-            Math.abs(phys.vy[i]) < 0.01
+            Math.abs(homeX - phys.px[i]) < 0.015 &&
+            Math.abs(homeY - phys.py[i]) < 0.015 &&
+            Math.abs(phys.vx[i]) < 0.015 &&
+            Math.abs(phys.vy[i]) < 0.015
           ) {
             phys.px[i] = homeX;
             phys.py[i] = homeY;
@@ -199,8 +234,12 @@ export default function SunturPixelCanvas({
         );
       }
 
-      if (!isReduced && !phys.settled && !anyMoving) {
+      if (!isReduced && !phys.settled && !anyMoving && phys.entranceTriggered) {
         phys.settled = true;
+        if (statusRef.current !== "LIVE") {
+          statusRef.current = "LIVE";
+          setBadge("LIVE");
+        }
       }
     };
 
@@ -213,14 +252,39 @@ export default function SunturPixelCanvas({
       frameId = requestAnimationFrame(loop);
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) lastTs = performance.now();
-    });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          lastTs = performance.now();
+          if (!phys.entranceTriggered && !motionQuery.matches) {
+            phys.entranceTriggered = true;
+            phys.entranceElapsed = 0;
+          }
+        }
+      },
+      { threshold: 0.12 }
+    );
     const ro = new ResizeObserver(resize);
     const onMotion = () => {
       setReduced(motionQuery.matches);
-      setBadge(motionQuery.matches ? "STATIC" : "LIVE");
+      if (motionQuery.matches) {
+        for (let i = 0; i < COUNT; i++) {
+          const homeX = i % GRID_W;
+          const homeY = (i - homeX) / GRID_W;
+          phys.px[i] = homeX;
+          phys.py[i] = homeY;
+          phys.vx[i] = 0;
+          phys.vy[i] = 0;
+        }
+        phys.settled = true;
+        statusRef.current = "STATIC";
+        setBadge("STATIC");
+      } else {
+        const nextBadge = phys.settled ? "LIVE" : "SWARM";
+        statusRef.current = nextBadge;
+        setBadge(nextBadge);
+      }
       draw(0);
     };
 

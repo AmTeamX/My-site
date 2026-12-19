@@ -6,6 +6,7 @@ import { filterButtons, portfolioData } from "@/data/portfolioData";
 import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
 import { PROJECT_COVER_SCENES } from "@/components/art/sunturScenes";
 import Reveal from "@/components/art/Reveal";
+import { ArrowUpRight } from "@/components/ui/ArrowIcon";
 
 const DIRECTORY_SCENES = {
   All: { scene: "station-rain", fig: "03A" },
@@ -163,7 +164,7 @@ export default function ProjectDirectory() {
                             href={`/portfolio#project-${project.id}`}
                             className="sdev-pill"
                           >
-                            View details <span aria-hidden="true">↗</span>
+                            View details <ArrowUpRight />
                           </Link>
                           {project.previewLink && (
                             <a
@@ -172,7 +173,7 @@ export default function ProjectDirectory() {
                               rel="noreferrer"
                               className="sdev-pill"
                             >
-                              Live / News <span aria-hidden="true">↗</span>
+                              Live / News <ArrowUpRight />
                             </a>
                           )}
                         </div>
@@ -189,21 +190,15 @@ export default function ProjectDirectory() {
       <div className="sdev-tile-grid">
         <Link href="/portfolio" className="sdev-tile">
           <span>All projects</span>
-          <span className="sdev-tile-arrow" aria-hidden="true">
-            ↗
-          </span>
+          <ArrowUpRight className="sdev-tile-arrow" />
         </Link>
         <Link href="/resume" className="sdev-tile">
           <span>View resume</span>
-          <span className="sdev-tile-arrow" aria-hidden="true">
-            ↗
-          </span>
+          <ArrowUpRight className="sdev-tile-arrow" />
         </Link>
         <Link href="/contact" className="sdev-tile">
           <span>Get in touch</span>
-          <span className="sdev-tile-arrow" aria-hidden="true">
-            ↗
-          </span>
+          <ArrowUpRight className="sdev-tile-arrow" />
         </Link>
       </div>
     </section>

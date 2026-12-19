@@ -109,8 +109,8 @@ export default function PixelWord({ text = "Problems", className = "" }) {
       setReady(true);
       return;
     }
-    const raf = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(raf);
+    const timer = setTimeout(() => setReady(true), 500);
+    return () => clearTimeout(timer);
   }, []);
 
   const { rects, width, height } = useMemo(() => {
@@ -131,7 +131,7 @@ export default function PixelWord({ text = "Problems", className = "" }) {
           if (glyph[r][c] === "1") {
             const x = cursorX + c * STEP;
             const y = r * STEP;
-            const delay = Math.min(760, ci * 55 + c * 18 + (rows - r) * 14);
+            const delay = Math.min(1350, ci * 85 + c * 28 + (rows - r) * 20);
             items.push({ key: `${ci}-${r}-${c}`, x, y, delay });
           }
         }
@@ -162,7 +162,7 @@ export default function PixelWord({ text = "Problems", className = "" }) {
             y={rect.y}
             width={CELL}
             height={CELL}
-            style={{ transitionDelay: `${rect.delay}ms` }}
+            style={{ "--pixel-delay": `${rect.delay}ms` }}
           />
         ))}
       </svg>

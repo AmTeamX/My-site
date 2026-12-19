@@ -65,7 +65,7 @@ export const SCENE_META = {
     title: "TEXT ME WHEN YOU GET HOME",
     paletteMode: "pastel",
     motionMode: "dither",
-    bg: "#263147",
+    bg: "#1b2840",
   },
   "proj-blinkdx": {
     title: "BLINKDX · QUIET OBSERVATION",
@@ -694,35 +694,140 @@ function renderPaperBoat(buf, t) {
 }
 
 function renderRooftopTwilight(buf, t) {
-  const ledgeY = 34;
+  const parapetY = 36;
+  const railY = 31;
+
+  // 1. Calm twilight dusk sky
   fillDitherGradient(
     buf,
     0,
-    ledgeY,
-    [C.duskPeriwinkle, C.duskLavender, C.coralSoft, C.duskAmber],
-    t * 0.75,
-    0.045
+    railY,
+    [C.nightSkyMid, C.duskPeriwinkle, C.duskLavender, C.coralSoft, C.duskAmber],
+    t * 0.5,
+    0.025
   );
-  drawTwinklingStars(buf, 14, 16, t, C.cloudCream);
+  // Continue soft horizon glow behind the railing bars
+  fillDitherGradient(
+    buf,
+    railY,
+    parapetY,
+    [C.coralSoft, C.duskAmber],
+    t * 0.4,
+    0.02
+  );
+  drawTwinklingStars(buf, 10, 12, t, C.cloudCream);
 
-  // Minimalist dark-slate rooftop ledge
-  fillRect(buf, 0, ledgeY, GRID_W, 1, C.stoneShadow, 0.55);
-  fillRect(buf, 0, ledgeY + 1, GRID_W, GRID_H - ledgeY - 1, C.roofSlateDark);
+  // Crisp crescent moon in upper-right sky
+  const mcx = 52;
+  const mcy = 7;
+  for (let y = mcy - 4; y <= mcy + 4; y++) {
+    for (let x = mcx - 4; x <= mcx + 4; x++) {
+      const outer = Math.hypot(x - mcx, y - mcy);
+      const cutout = Math.hypot(x - (mcx + 1.8), y - (mcy - 0.8));
+      if (outer <= 3.4 && cutout > 3.0) {
+        setPx(buf, x, y, outer < 2.6 ? C.cloudCream : C.duskAmber, 0.96);
+      }
+    }
+  }
 
-  // Two tiny solitary figures sitting quietly side-by-side
-  drawTinySittingFigure(buf, 27, ledgeY - 1, C.pastelInk, C.amberWarm);
-  drawTinySittingFigure(buf, 31, ledgeY - 1, C.pastelInk, C.mint);
+  // 2. Distant twilight skyline & cozy pitched-roof home on the right
+  fillRect(buf, 0, 26, 5, 10, C.roofSlate);
+  fillRect(buf, 5, 29, 6, 7, C.roofSlate);
+  setPx(buf, 2, 28, C.amberDim, 0.8);
+  setPx(buf, 7, 31, C.amberDim, 0.65);
 
-  // Tiny glowing lantern / pixel between them
-  const glow = 0.75 + 0.25 * Math.sin(t * 2.6);
-  setPx(buf, 29, ledgeY - 1, C.amberWarm, glow);
+  fillRect(buf, 26, 28, 6, 8, C.roofSlate);
+  fillRect(buf, 32, 25, 7, 11, C.roofSlate);
+  fillRect(buf, 39, 29, 6, 7, C.roofSlate);
+  setPx(buf, 28, 30, C.amberDim, 0.7);
+  setPx(buf, 34, 27, C.amber, 0.75);
+  setPx(buf, 36, 30, C.amberDim, 0.65);
+  setPx(buf, 41, 31, C.amberDim, 0.6);
 
-  // Delicate floating glowing star/paper-plane drifting upward into dusk
-  const p = (t * 0.14) % 1;
-  const fx = 29 + Math.sin(p * Math.PI * 2) * 14 + p * 8;
-  const fy = ledgeY - 6 - p * (ledgeY - 8);
-  setPx(buf, fx, fy, C.cloudCream, 1 - p * 0.6);
-  setPx(buf, fx - 1, fy + 1, C.duskAmber, (1 - p) * 0.6);
+  fillRect(buf, 59, 27, 5, 9, C.roofSlate);
+  setPx(buf, 61, 29, C.amberDim, 0.7);
+
+  // Pitched-roof house (x = 46..58)
+  fillRect(buf, 55, 24, 2, 3, C.roofSlateDark); // chimney
+  for (let row = 0; row <= 5; row++) {
+    const xStart = 52 - row - (row === 5 ? 1 : 0);
+    const width = row * 2 + 1 + (row === 5 ? 2 : 0);
+    fillRect(buf, xStart, 23 + row, width, 1, C.roofSlateDark);
+  }
+  fillRect(buf, 47, 28, 11, 8, C.roofSlateDark);
+  // Warm glowing 3x3 window with subtle pulsing halo
+  const homeGlow = 0.82 + 0.18 * Math.sin(t * 1.8);
+  fillRect(buf, 50, 29, 5, 5, C.amber, 0.18 * homeGlow);
+  fillRect(buf, 51, 30, 3, 3, C.amberWarm, homeGlow);
+  setPx(buf, 52, 31, C.cloudCream, homeGlow * 0.75);
+
+  // 3. Foreground rooftop railing & parapet
+  fillRect(buf, 0, railY, GRID_W, 1, C.roofSlateDark);
+  for (let x = 0; x < GRID_W; x++) {
+    setPx(buf, x, railY, C.slate, 0.35);
+  }
+  for (let x = 4; x < GRID_W; x += 6) {
+    fillRect(buf, x, railY + 1, 1, parapetY - railY - 1, C.roofSlateDark);
+  }
+  fillRect(buf, 0, parapetY, GRID_W, GRID_H - parapetY, C.nightWallDark);
+  fillRect(buf, 0, parapetY, GRID_W, 1, C.stoneShadow, 0.35);
+
+  // 4. Readable silhouette of a person at the railing holding a glowing phone
+  const px = 14;
+  // Head (3x3)
+  fillRect(buf, px + 1, 21, 3, 3, C.nightSil);
+  // Neck
+  setPx(buf, px + 2, 24, C.nightSil);
+  // Shoulders & jacketed torso
+  fillRect(buf, px, 25, 5, 3, C.nightSil);
+  fillRect(buf, px, 28, 4, 8, C.nightSil);
+  // Extended forearm & hand
+  fillRect(buf, px + 4, 29, 2, 2, C.nightSil);
+
+  // Glowing phone
+  const phonePulse = 0.8 + 0.2 * Math.sin(t * 2.4);
+  fillRect(buf, px + 7, 27, 1, 3, C.pastelInk); // phone frame
+  fillRect(buf, px + 6, 27, 1, 3, C.mint, 0.9 * phonePulse); // screen glow
+  setPx(buf, px + 6, 28, C.cloudCream, phonePulse);
+
+  // Soft phone screen light hitting face, shoulder, and hand
+  setPx(buf, px + 3, 22, C.mint, 0.28 * phonePulse);
+  setPx(buf, px + 3, 23, C.cloudCream, 0.34 * phonePulse);
+  setPx(buf, px + 4, 27, C.mint, 0.24 * phonePulse);
+  setPx(buf, px + 5, 27, C.cloudCream, 0.22 * phonePulse);
+  setPx(buf, px + 5, 28, C.mint, 0.36 * phonePulse);
+  setPx(buf, px + 4, 29, C.cloudCream, 0.26 * phonePulse);
+
+  // 5. Crisp pixel speech bubble with animated typing dots
+  const bx = 24;
+  const by = 10;
+  const bw = 16;
+  const bh = 8;
+  for (let y = by; y < by + bh; y++) {
+    for (let x = bx; x < bx + bw; x++) {
+      const isCorner =
+        (x === bx || x === bx + bw - 1) && (y === by || y === by + bh - 1);
+      if (isCorner) continue;
+      setPx(buf, x, y, y === by + bh - 1 ? C.skyMist : C.cloudCream, 0.98);
+    }
+  }
+  // Speech bubble tail pointing down-left toward the phone
+  setPx(buf, bx + 2, by + bh, C.cloudCream, 0.98);
+  setPx(buf, bx + 3, by + bh, C.cloudCream, 0.98);
+  setPx(buf, bx + 1, by + bh + 1, C.cloudCream, 0.96);
+  setPx(buf, bx, by + bh + 2, C.skyMist, 0.9);
+
+  // Three symmetric 2x2 animated typing dots (calm 2.4s loop)
+  const phase = t % 2.4;
+  const dotXs = [27, 31, 35];
+  dotXs.forEach((dx, idx) => {
+    const start = idx * 0.45;
+    const local = phase - start;
+    const active = local >= 0 && local < 0.5;
+    const dy = active ? by + 2 : by + 3;
+    const color = active ? C.mintSoft : C.roofSlate;
+    fillRect(buf, dx, dy, 2, 2, color, 1);
+  });
 }
 
 // ---------- Project Cover Scenes (Work / Selected Work) ----------

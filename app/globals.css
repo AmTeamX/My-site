@@ -608,7 +608,10 @@ h1, h2, h3, h4, h5, h6 { font-style: normal; }
   fill: var(--color-amber);
   opacity: 0;
   transform: translateY(-48px);
-  transition: transform 700ms var(--ease-out-expo), opacity 420ms ease, fill 240ms ease;
+  transition:
+    transform 1150ms var(--ease-out-expo) var(--pixel-delay, 0ms),
+    opacity 700ms ease var(--pixel-delay, 0ms),
+    fill 220ms ease 0ms;
 }
 
 .sdev-pixel-word[data-ready="true"] .sdev-pixel-rect {

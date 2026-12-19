@@ -1,11 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import { bioData } from "@/data/bioData";
 import { items } from "@/data/jobFeatures";
 import { profileInfo } from "@/data/profileInfo";
 import { portfolioData } from "@/data/portfolioData";
-import { experiences } from "@/data/experience";
-import { socialMediaData } from "@/data/socials";
 import Navbar from "@/components/layout/Navbar";
 import SiteFooter from "@/components/layout/SiteFooter";
 import CrosshairRow from "@/components/art/CrosshairRow";
@@ -14,6 +10,7 @@ import PixelEmblem from "@/components/art/PixelEmblem";
 import SunturPixelCanvas from "@/components/art/SunturPixelCanvas";
 import TechMarquee from "@/components/art/TechMarquee";
 import Reveal from "@/components/art/Reveal";
+import { ArrowDown, ArrowUpRight } from "@/components/ui/ArrowIcon";
 import ProjectDirectory from "./ProjectDirectory";
 
 const featuredConfig = [
@@ -34,15 +31,6 @@ const capabilityCta = {
   3: { label: "Explore AI projects", href: "/portfolio" },
   4: { label: "Start a conversation", href: "/contact" },
 };
-
-function splitCompany(raw) {
-  const [name, detail = ""] = raw.split(" — ");
-  const points = detail
-    .split(/(?<=\.)\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return { name, points };
-}
 
 export default function HomeContent() {
   const featured = featuredConfig
@@ -81,10 +69,10 @@ export default function HomeContent() {
 
               <div className="sdev-hero-actions">
                 <Link href="#work" className="sdev-pill sdev-pill--filled">
-                  Explore work <span aria-hidden="true">↓</span>
+                  Explore work <ArrowDown />
                 </Link>
                 <Link href="/resume" className="sdev-pill">
-                  View resume <span aria-hidden="true">↗</span>
+                  View resume <ArrowUpRight />
                 </Link>
               </div>
             </div>
@@ -109,7 +97,8 @@ export default function HomeContent() {
                       href={`/portfolio#project-${project.id}`}
                       className="sdev-spotlight-link"
                     >
-                      {project.title} <span aria-hidden="true">↗</span>
+                      {project.title}{" "}
+                      <ArrowUpRight className="sdev-spotlight-arrow" />
                     </Link>
                   </h2>
                   <p className="sdev-body">{project.desc[0]}</p>
@@ -129,7 +118,7 @@ export default function HomeContent() {
                       href={`/portfolio#project-${project.id}`}
                       className="sdev-pill"
                     >
-                      Inspect project <span aria-hidden="true">↗</span>
+                      Inspect project <ArrowUpRight />
                     </Link>
                   </div>
                 </div>
@@ -171,108 +160,11 @@ export default function HomeContent() {
                     <span>FOCUS: {capabilityFocus[item.id]}</span>
                   </span>
                   <Link href={cta.href} className="sdev-pill sdev-pill--full">
-                    {cta.label} <span aria-hidden="true">↗</span>
+                    {cta.label} <ArrowUpRight />
                   </Link>
                 </Reveal>
               );
             })}
-          </div>
-        </section>
-
-        {/* About & Experience — Balanced 2-band editorial layout */}
-        <section id="about" className="sdev-section" aria-labelledby="about-heading">
-          <Reveal>
-            <div className="sdev-section-head">
-              <h2 id="about-heading" className="sdev-section-title">
-                About
-              </h2>
-            </div>
-          </Reveal>
-
-          <div className="sdev-about-intro-band">
-            <div className="sdev-about-portrait-col">
-              <figure className="sdev-specimen-img sdev-about-portrait">
-                <figcaption className="sdev-plotter-bar">
-                  <span className="sdev-plotter-title">PORTRAIT</span>
-                  <span className="sdev-plotter-fig">[ BKK ]</span>
-                  <span className="sdev-plotter-status">TEAM</span>
-                </figcaption>
-                <Image
-                  src={profileInfo.imageSrcOne}
-                  alt={profileInfo.name}
-                  width={480}
-                  height={480}
-                  sizes="(max-width: 640px) 100vw, (max-width: 960px) 48vw, 260px"
-                />
-              </figure>
-            </div>
-
-            <div className="sdev-about-bio-col">
-              <span className="sdev-section-label">/ PROFILE</span>
-              <h3 className="sdev-about-name">
-                {profileInfo.name} <span className="sdev-about-nick">(Team)</span>
-              </h3>
-              <p className="sdev-mono" style={{ color: "var(--color-cta)" }}>
-                Software Engineer · Bangkok, Thailand
-              </p>
-              <p className="sdev-body">{bioData.descOne}</p>
-              <p className="sdev-body">{bioData.descTwo}</p>
-              <div className="sdev-tag-row">
-                {socialMediaData.slice(0, 2).map((social, i) => (
-                  <a
-                    key={social.id}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="sdev-tag sdev-tag--cta"
-                  >
-                    {i === 0 ? "GitHub ↗" : "LinkedIn ↗"}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div className="sdev-about-art">
-              <SunturPixelCanvas scene="window-2am" fig="04" />
-            </div>
-          </div>
-
-          <div className="sdev-about-exp-band">
-            <div className="sdev-filter-head">
-              <span className="sdev-section-label">/ EXPERIENCE &amp; ROLES</span>
-              <Link href="/resume" className="sdev-clear-btn">
-                Full resume ↗
-              </Link>
-            </div>
-
-            <div className="sdev-exp-list">
-              {experiences.map((exp, idx) => {
-                const { name, points } = splitCompany(exp.company);
-                return (
-                  <Reveal key={exp.id} delay={idx * 60} className="sdev-exp-block">
-                    <div className="sdev-exp-meta">
-                      <span className="sdev-exp-date">{exp.session}</span>
-                      <h3 className="sdev-title-md">{exp.role}</h3>
-                      <span className="sdev-exp-company">{name}</span>
-                    </div>
-                    <ul className="sdev-exp-points">
-                      {points.map((pt, i) => (
-                        <li key={i}>
-                          <span className="sdev-sq" aria-hidden="true" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Reveal>
-                );
-              })}
-            </div>
-
-            <div style={{ marginTop: "24px" }}>
-              <Link href="/resume" className="sdev-pill">
-                Full resume &amp; education <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
           </div>
         </section>
 

@@ -6,7 +6,6 @@ import { useCallback, useEffect } from "react";
 
 const links = [
   { href: "/", key: "H", label: "Home" },
-  { href: "/#about", key: "A", label: "About" },
   { href: "/portfolio", key: "W", label: "Work" },
   { href: "/resume", key: "R", label: "Resume" },
   { href: "/contact", key: "C", label: "Contact" },
@@ -138,32 +137,19 @@ export default function Navbar() {
         </div>
 
         <div id="mobile-navigation" className="mobile-nav-panel" popover="auto">
-          {links.map((item) =>
-            item.href === "/#about" ? (
-              <a
-                key={item.href}
-                href="/about"
-                onClick={(event) =>
-                  event.currentTarget.closest("[popover]")?.hidePopover()
-                }
-              >
-                <span>[ {item.key} ]</span>
-                <span>{item.label}</span>
-              </a>
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
-                onClick={(event) =>
-                  event.currentTarget.closest("[popover]")?.hidePopover()
-                }
-              >
-                <span>[ {item.key} ]</span>
-                <span>{item.label}</span>
-              </Link>
-            )
-          )}
+          {links.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              onClick={(event) =>
+                event.currentTarget.closest("[popover]")?.hidePopover()
+              }
+            >
+              <span>[ {item.key} ]</span>
+              <span>{item.label}</span>
+            </Link>
+          ))}
         </div>
       </nav>
     </header>
