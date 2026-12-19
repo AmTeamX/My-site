@@ -202,7 +202,7 @@ export async function renderOgImage() {
                   fontSize: "13px",
                   letterSpacing: "0.08em",
                   color: index % 2 === 0 ? "#75d1c4" : "#9372c9",
-                  border: index % 2 === 0 ? "1px solid #75d1c4" : "1px dotted #9372c9",
+                  border: index % 2 === 0 ? "1px solid #75d1c4" : "1px dashed #9372c9",
                 }}
               >
                 {badge}

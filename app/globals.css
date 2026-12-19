@@ -1399,19 +1399,6 @@ h1, h2, h3, h4, h5, h6 { font-style: normal; }
   padding-top: 6px;
 }
 
-.sdev-wordmark-stage {
-  width: 100%;
-  border-top: 0.5px dashed color-mix(in srgb, var(--color-border) 60%, transparent);
-  overflow: hidden;
-  padding-block: 10px 18px;
-}
-
-.sdev-wordmark-canvas {
-  display: block;
-  width: 100%;
-  height: clamp(110px, 18vw, 250px);
-}
-
 /* Subpages */
 .sdev-subpage {
   padding-top: 14px;
