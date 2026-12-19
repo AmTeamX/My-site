@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 export default function PixelEmblem({ badge = "DEV", className = "" }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
-  const hoverRef = useRef(false);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -18,7 +17,6 @@ export default function PixelEmblem({ badge = "DEV", className = "" }) {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let amber = "#fec97d";
     let cta = "#75d1c4";
-    let highlight = "#aae87b";
     let frameId = 0;
     let visible = true;
     let simTime = 0;
@@ -29,16 +27,14 @@ export default function PixelEmblem({ badge = "DEV", className = "" }) {
       const styles = getComputedStyle(document.documentElement);
       const a = styles.getPropertyValue("--color-amber").trim();
       const c = styles.getPropertyValue("--color-cta").trim();
-      const h = styles.getPropertyValue("--color-highlight").trim();
       if (a) amber = a;
       if (c) cta = c;
-      if (h) highlight = h;
     };
 
     const draw = (dt) => {
       if (!size) return;
       if (!motionQuery.matches) {
-        simTime += dt * (hoverRef.current ? 2.2 : 1);
+        simTime += dt;
       }
 
       ctx.clearRect(0, 0, size, size);
@@ -94,7 +90,7 @@ export default function PixelEmblem({ badge = "DEV", className = "" }) {
 
             if (lit > 0.05) {
               ctx.globalAlpha = 0.78 + 0.22 * Math.min(1, lit);
-              ctx.fillStyle = hoverRef.current ? highlight : amber;
+              ctx.fillStyle = amber;
             } else if (lit > -0.14) {
               ctx.globalAlpha = 0.26;
               ctx.fillStyle = amber;
@@ -124,7 +120,7 @@ export default function PixelEmblem({ badge = "DEV", className = "" }) {
               ? 0.9
               : 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(simTime * 3.1), 2);
             ctx.globalAlpha = tw;
-            ctx.fillStyle = hoverRef.current ? highlight : cta;
+            ctx.fillStyle = cta;
             ctx.fillRect(px, py, dot, dot);
           }
         }
@@ -188,12 +184,6 @@ export default function PixelEmblem({ badge = "DEV", className = "" }) {
     <div
       ref={wrapRef}
       className={`sdev-globe-emblem ${className}`.trim()}
-      onPointerEnter={() => {
-        hoverRef.current = true;
-      }}
-      onPointerLeave={() => {
-        hoverRef.current = false;
-      }}
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className="sdev-globe-canvas" />

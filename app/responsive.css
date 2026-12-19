@@ -69,6 +69,12 @@
   min-width: 0;
 }
 
+.sdev-plotter-stage {
+  cursor: default;
+  touch-action: pan-y;
+  pointer-events: none;
+}
+
 .sdev-about-intro-band {
   display: grid;
   grid-template-columns: minmax(210px, 260px) minmax(0, 1.35fr) minmax(240px, 320px);

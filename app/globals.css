@@ -709,16 +709,13 @@ h1, h2, h3, h4, h5, h6 { font-style: normal; }
   aspect-ratio: 4 / 3;
   background: var(--color-art-bg);
   overflow: hidden;
-  cursor: grab;
-  touch-action: none;
+  cursor: default;
+  touch-action: pan-y;
+  pointer-events: none;
 }
 
 .sdev-plotter-stage--compact {
   aspect-ratio: 16 / 11;
-}
-
-.sdev-plotter-stage:active {
-  cursor: grabbing;
 }
 
 .sdev-plotter-grid {

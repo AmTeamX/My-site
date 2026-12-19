@@ -36,19 +36,8 @@ export default function SunturPixelCanvas({
         py[i] = y;
       }
     }
-    physicsRef.current = { px, py, vx, vy, colors, initialized: false };
+    physicsRef.current = { px, py, vx, vy, colors, initialized: false, settled: true };
   }
-
-  const pointerRef = useRef({
-    active: false,
-    dragging: false,
-    gx: GRID_W / 2,
-    gy: GRID_H / 2,
-    lastGx: GRID_W / 2,
-    lastGy: GRID_H / 2,
-    downTime: 0,
-    moved: 0,
-  });
 
   const [badge, setBadge] = useState("LIVE");
   const [reduced, setReduced] = useState(false);
@@ -67,7 +56,7 @@ export default function SunturPixelCanvas({
     }
   };
 
-  // Trigger particle swarm morph whenever `scene` changes
+  // Trigger ambient particle swarm morph whenever `scene` changes (e.g. filter switch)
   useEffect(() => {
     const prev = sceneRef.current;
     sceneRef.current = scene;
@@ -91,6 +80,7 @@ export default function SunturPixelCanvas({
       phys.vx[i] += (dx / dist) * radial - (dy / dist) * swirl;
       phys.vy[i] += (dy / dist) * radial + (dx / dist) * swirl;
     }
+    phys.settled = false;
     flashStatus("SWARM", 1250);
   }, [scene]);
 
@@ -108,7 +98,7 @@ export default function SunturPixelCanvas({
     }
 
     const phys = physicsRef.current;
-    // Initial gentle swarm dispersion for scenes marked as swarm
+    // Initial gentle swarm entrance for scenes marked as swarm
     if (!phys.initialized && !motionQuery.matches) {
       phys.initialized = true;
       const meta = SCENE_META[sceneRef.current];
@@ -119,6 +109,7 @@ export default function SunturPixelCanvas({
           phys.px[i] = (i % GRID_W) + Math.cos(ang) * dist;
           phys.py[i] = Math.floor(i / GRID_W) + Math.sin(ang) * dist;
         }
+        phys.settled = false;
         flashStatus("SWARM", 1300);
       }
     }
@@ -158,47 +149,41 @@ export default function SunturPixelCanvas({
       const padX = (cellW - dotW) * 0.5;
       const padY = (cellH - dotH) * 0.5;
 
-      // Clear with scene's base canvas tone
       ctx.fillStyle = meta.bg;
       ctx.fillRect(0, 0, width, height);
 
-      const p = pointerRef.current;
       const dtFactor = Math.min(2, dt * 60 || 1);
       const isReduced = motionQuery.matches;
+      let anyMoving = false;
 
       for (let i = 0; i < COUNT; i++) {
         const homeX = i % GRID_W;
         const homeY = (i - homeX) / GRID_W;
 
-        if (isReduced) {
+        if (isReduced || phys.settled) {
           phys.px[i] = homeX;
           phys.py[i] = homeY;
         } else {
-          // Spring back toward home grid cell
           phys.vx[i] += (homeX - phys.px[i]) * 0.095 * dtFactor;
           phys.vy[i] += (homeY - phys.py[i]) * 0.095 * dtFactor;
-
-          // Subtle wind scatter near pointer
-          if (p.active) {
-            const dx = phys.px[i] - p.gx;
-            const dy = phys.py[i] - p.gy;
-            const d2 = dx * dx + dy * dy;
-            const radius = p.dragging ? 11.5 : 7.5;
-            if (d2 < radius * radius) {
-              const dist = Math.sqrt(d2) + 0.35;
-              const falloff = 1 - dist / radius;
-              const push = (p.dragging ? 2.1 : 0.72) * falloff * dtFactor;
-              const windX = (p.gx - p.lastGx) * 0.25;
-              const windY = (p.gy - p.lastGy) * 0.25;
-              phys.vx[i] += (dx / dist) * push + windX * falloff;
-              phys.vy[i] += (dy / dist) * push + windY * falloff;
-            }
-          }
-
           phys.vx[i] *= Math.pow(0.8, dtFactor);
           phys.vy[i] *= Math.pow(0.8, dtFactor);
           phys.px[i] += phys.vx[i] * dtFactor;
           phys.py[i] += phys.vy[i] * dtFactor;
+
+          if (
+            Math.abs(homeX - phys.px[i]) < 0.01 &&
+            Math.abs(homeY - phys.py[i]) < 0.01 &&
+            Math.abs(phys.vx[i]) < 0.01 &&
+            Math.abs(phys.vy[i]) < 0.01
+          ) {
+            phys.px[i] = homeX;
+            phys.py[i] = homeY;
+            phys.vx[i] = 0;
+            phys.vy[i] = 0;
+          } else {
+            anyMoving = true;
+          }
         }
 
         const ci = i * 4;
@@ -214,8 +199,9 @@ export default function SunturPixelCanvas({
         );
       }
 
-      p.lastGx = p.gx;
-      p.lastGy = p.gy;
+      if (!isReduced && !phys.settled && !anyMoving) {
+        phys.settled = true;
+      }
     };
 
     const loop = (ts) => {
@@ -254,85 +240,19 @@ export default function SunturPixelCanvas({
     };
   }, []);
 
-  const toGridCoords = (event) => {
-    const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect) return null;
-    return {
-      gx: ((event.clientX - rect.left) / rect.width) * GRID_W,
-      gy: ((event.clientY - rect.top) / rect.height) * GRID_H,
-    };
-  };
-
-  const onPointerMove = (event) => {
-    const coords = toGridCoords(event);
-    if (!coords) return;
-    const p = pointerRef.current;
-    p.active = true;
-    p.moved += Math.hypot(coords.gx - p.gx, coords.gy - p.gy);
-    p.gx = coords.gx;
-    p.gy = coords.gy;
-  };
-
-  const onPointerDown = (event) => {
-    const coords = toGridCoords(event);
-    if (!coords) return;
-    const p = pointerRef.current;
-    p.active = true;
-    p.dragging = true;
-    p.gx = coords.gx;
-    p.gy = coords.gy;
-    p.lastGx = coords.gx;
-    p.lastGy = coords.gy;
-    p.downTime = performance.now();
-    p.moved = 0;
-    if (!reduced) flashStatus("GUST", 0);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  };
-
-  const onPointerUp = (event) => {
-    const p = pointerRef.current;
-    const wasClick = performance.now() - p.downTime < 260 && p.moved < 5;
-    p.dragging = false;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
-
-    if (wasClick && !reduced) {
-      const phys = physicsRef.current;
-      for (let i = 0; i < COUNT; i++) {
-        const dx = phys.px[i] - p.gx;
-        const dy = phys.py[i] - p.gy;
-        const dist = Math.hypot(dx, dy) + 0.4;
-        if (dist < 24) {
-          const force = (1 - dist / 24) * 5.2 + hash(i) * 1.1;
-          phys.vx[i] += (dx / dist) * force;
-          phys.vy[i] += (dy / dist) * force;
-        }
-      }
-      flashStatus("SWARM", 1100);
-    } else if (!reduced) {
-      flashStatus("LIVE", 0);
-    }
-  };
-
-  const onPointerLeave = () => {
-    const p = pointerRef.current;
-    p.active = false;
-    p.dragging = false;
-    if (!reduced) flashStatus("LIVE", 0);
-  };
-
   const meta = SCENE_META[scene] || SCENE_META["midnight-horizon"];
 
   return (
     <figure
       className={`sdev-plotter ${className}`.trim()}
-      aria-label={`Interactive pixel artwork ${fig}: ${meta.title}. Move pointer for wind scatter or click to swarm.`}
+      aria-label={`Animated pixel artwork ${fig}: ${meta.title}.`}
     >
       <figcaption className="sdev-plotter-bar">
         <span className="sdev-plotter-title">{meta.title}</span>
         <span className="sdev-plotter-fig">[ FIG. {fig} ]</span>
         <span
           className={`sdev-plotter-status ${
-            badge === "GUST" || badge === "SWARM" ? "sdev-plotter-status--boost" : ""
+            badge === "SWARM" ? "sdev-plotter-status--boost" : ""
           }`}
         >
           <span className="sdev-plotter-dot" aria-hidden="true" />
@@ -343,11 +263,6 @@ export default function SunturPixelCanvas({
         ref={stageRef}
         className={`sdev-plotter-stage ${compact ? "sdev-plotter-stage--compact" : ""}`}
         style={{ background: meta.bg }}
-        onPointerMove={onPointerMove}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onPointerLeave={onPointerLeave}
       >
         <canvas ref={canvasRef} className="sdev-plotter-canvas" />
       </div>
